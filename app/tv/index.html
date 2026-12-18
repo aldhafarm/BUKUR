@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شاشة البكور</title>
+<meta name="claude:search" content="نموذج أولي لتطبيق تلفاز ذكي للبيت والمسجد بالعربية يدير دورة اليوم كاملة حول ساعة البكور: قرص ٢٤ ساعة يبدأ من الثامنة صباحاً بمراحله الخمس، ومواقيت الصلاة مع الإقامة، وتنبيهات صوتية قبل الأذان والإقامة. يعرض تلقائياً أذكار الصباح والمساء وما بعد كل صلاة، ووِرداً من سورة الملك قبل كل صلاة بالرسم العثماني، ووقتاً للموسيقى الهادئة مع الفطور، وقرآناً قبل النوم يخفت صوته تدريجياً ثم تنطفئ الشاشة. فيه إعدادات للمدينة وطريقة الحساب وملفات الصوت.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#062b2f;--bg2:#0a3a3f;--card:#0e474c;--ink:#f4efe4;--mute:#a7c4c1;--acc:#5fd6c6;--warm:#e8c27e;--alert:#ff7a5c;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.045'%3E%3Crect x='25' y='25' width='40' height='40'/%3E%3Crect x='25' y='25' width='40' height='40' transform='rotate(45 45 45)'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:16px/1.5 "Noto Kufi Arabic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit}
+button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:1.5vh;gap:clamp(10px,1.5vh,22px);padding:1.8vw;padding:clamp(12px,1.8vw,34px)}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){#app{height:100vh}}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.who b{display:block;font-size:2.2vw;font-size:clamp(20px,2.2vw,44px);font-weight:800;line-height:1.2}
+.who span{color:var(--mute);font-size:1.05vw;font-size:clamp(13px,1.05vw,21px)}
+.dates{text-align:center}
+#hijri{font-size:2vw;font-size:clamp(18px,2vw,40px);color:var(--acc);font-weight:600;line-height:1.3}
+#greg{color:var(--mute);font-size:1.25vw;font-size:clamp(14px,1.25vw,25px)}
+main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:2vw;gap:clamp(12px,2vw,40px)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.dialbox{display:flex;align-items:center;justify-content:center;min-height:0}
+#dial{width:100%;height:100%;max-height:78vh;max-height:min(100%,78vh);aspect-ratio:1}
+@media(max-width:900px){#dial{max-height:520px}}
+#dial text{font-family:"Noto Kufi Arabic",sans-serif}
+.side{display:flex;flex-direction:column;gap:1.4vh;gap:clamp(8px,1.4vh,20px);min-height:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.clock{font-size:8vw;font-size:clamp(54px,8vw,180px);font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.clock small{font-size:.32em;font-weight:600;color:var(--mute);margin-inline-start:.2em}
+.next{font-size:1.7vw;font-size:clamp(16px,1.7vw,36px);text-align:end}
+.next b{display:block;color:var(--acc);font-size:1.5em;line-height:1.1;font-variant-numeric:tabular-nums}
+body.pre .next,body.pre .next b{color:var(--alert)}
+.card{flex:1;background:var(--bg2);border-radius:22px;padding:2vw;padding:clamp(14px,2vw,40px);display:flex;flex-direction:column;justify-content:center;overflow:hidden;min-height:250px;border-top:6px solid var(--kc,var(--acc))}
+#slide{transition:opacity .5s}#slide.fade{opacity:0}
+.k{color:var(--kc,var(--acc));font-weight:600;font-size:1.3vw;font-size:clamp(14px,1.3vw,27px);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.k span{color:var(--mute);font-weight:400}
+.dh p{font-family:Amiri,serif;font-size:2.6vw;font-size:clamp(23px,2.6vw,56px);line-height:1.75;margin:.25em 0 .4em}
+.meta{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;color:var(--mute);font-size:1.1vw;font-size:clamp(13px,1.1vw,23px)}
+.meta b{color:var(--warm);font-weight:600}
+.qv{font-family:"Amiri Quran",Amiri,serif;font-size:2.6vw;font-size:clamp(24px,2.6vw,58px);line-height:2.1;margin:.3em 0}
+.qv i{font-style:normal;color:var(--acc);font-size:.8em;padding:0 .15em}
+.music{display:flex;align-items:flex-end;gap:6px;height:9vh;height:clamp(50px,9vh,120px);margin:.6em 0}
+.music span{flex:1;max-width:22px;background:#b9a3e3;border-radius:4px;animation:eq 1.2s ease-in-out infinite alternate}
+.music span:nth-child(odd){animation-duration:.8s}.music span:nth-child(3n){animation-duration:1.5s}
+@keyframes eq{from{height:15%}to{height:100%}}
+.big2{font-size:2.4vw;font-size:clamp(22px,2.4vw,50px);font-weight:600;margin:.2em 0}
+.occ{list-style:none;margin:.5em 0 0;padding:0;display:grid;gap:1vh;gap:clamp(6px,1vh,14px)}
+.occ li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:.35em;font-size:1.5vw;font-size:clamp(15px,1.5vw,32px)}
+.occ li span{color:var(--mute);font-size:.7em;display:block}
+.occ li b{color:var(--acc);white-space:nowrap;font-size:.85em}
+.plan{display:flex;gap:8px;flex-wrap:wrap}
+.plan div{flex:1 1 150px;background:var(--card);border-radius:12px;padding:6px 12px;border-inline-start:5px solid var(--c);font-size:1vw;font-size:clamp(12px,1vw,21px);line-height:1.4}
+.plan div b{display:block;font-weight:600}
+.plan div span{color:var(--mute)}
+.prayers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1vw;gap:clamp(8px,1vw,20px)}
+@media(max-width:700px){.prayers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pc{background:var(--card);border-radius:16px;padding:1vw 6px;padding:clamp(8px,1vw,20px) 6px;text-align:center}
+.pc h3{margin:0;font-size:1.5vw;font-size:clamp(15px,1.5vw,32px);font-weight:600}
+.pc .t{font-size:2.6vw;font-size:clamp(22px,2.6vw,56px);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc .t small{font-size:.4em;font-weight:600}
+.pc .i{color:var(--mute);font-size:1vw;font-size:clamp(12px,1vw,21px)}
+.pc.nx{background:var(--acc);color:#04282b}.pc.nx .i{color:#0a4447}
+.pc.p{opacity:.55}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(3,27,30,.99);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh;padding:24px}
+.ov[hidden]{display:none}
+.ov h2{font-size:5.2vw;font-size:clamp(30px,5.2vw,110px);margin:0;line-height:1.25}
+.ov .big{font-size:14vw;font-size:clamp(64px,14vw,290px);font-weight:800;color:var(--acc);line-height:1;font-variant-numeric:tabular-nums}
+.ov p{font-size:2vw;font-size:clamp(16px,2vw,40px);color:var(--mute);margin:0}
+.ov.pray{background:#000}.ov.pray h2{color:#40595a;font-size:3vw;font-size:clamp(22px,3vw,60px)}.ov.pray p{color:#2c3d3e}
+#night{z-index:15;background:#01080a;color:#9fb7b4}
+#night .qv{max-width:1300px;color:inherit}
+#night small{font-size:1.2vw;font-size:clamp(13px,1.2vw,24px);color:#4d6664}
+#off{z-index:25;background:#000;cursor:none}
+#toast{position:fixed;top:24px;left:50%;translate:-50% 0;z-index:35;background:var(--alert);color:#1d0a04;font-weight:800;font-size:2.2vw;font-size:clamp(18px,2.2vw,44px);padding:.4em 1.2em;border-radius:16px;max-width:92vw;text-align:center}
+#toast[hidden]{display:none}
+#start{z-index:30;background:var(--bg)}
+#pair{z-index:25;background:var(--bg)}
+#pairQR{background:#fff;padding:1.2vw;border-radius:12px;width:22vw;height:22vw;max-width:420px;max-height:420px}
+#pairQR svg{width:100%;height:100%;display:block}
+#pairCode{font:800 5vw/1 'Noto Kufi Arabic',sans-serif;letter-spacing:.25em;color:var(--warm)}
+#pairUrl{color:var(--ink);direction:ltr;unicode-bidi:embed}
+#start h2{color:var(--ink)}
+#start button{background:var(--acc);color:#04282b;font-weight:800;font-size:2vw;font-size:clamp(18px,2vw,34px);padding:.5em 1.6em;border:0}
+#set{position:fixed;inset-block:0;left:0;width:100%;max-width:470px;width:min(470px,100%);background:#0a3135;z-index:40;overflow:auto;padding:20px 20px 40px;box-shadow:0 0 40px rgba(0,0,0,.5)}
+#set[hidden]{display:none}
+#set h2{margin:0;font-size:22px}
+#set h3{margin:22px 0 0;font-size:16px;color:var(--acc)}
+#set label{display:block;margin:10px 0 4px;color:var(--mute);font-size:14px}
+#set input,#set select,#set textarea{font-size:16px;width:100%;background:#062428;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+#set textarea{min-height:100px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.row5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.row5 label{font-size:12px!important}
+.note{font-size:13px;color:var(--mute);line-height:1.7;margin:8px 0 0}
+.warn{border-inline-start:3px solid var(--alert);padding-inline-start:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{padding:6px 12px;font-size:14px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(prefers-reduced-motion:reduce){#slide{transition:none}.music span{animation:none;height:60%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="who"><b id="mName">بيت العائلة</b><span id="loc"></span></div>
+    <div class="dates"><div id="hijri"></div><div id="greg"></div></div>
+    <button id="gear" type="button">الإعدادات</button>
+  </header>
+  <main>
+    <section class="dialbox"><svg id="dial" viewBox="0 0 400 400" role="img" aria-label="ساعة البكور"></svg></section>
+    <section class="side">
+      <div class="top">
+        <div class="clock" id="clock"></div>
+        <div class="next"><span id="nextLbl"></span><b id="nextCd"></b></div>
+      </div>
+      <div class="card" id="card" aria-live="polite"><div id="slide"></div></div>
+      <div class="plan" id="plan"></div>
+    </section>
+  </main>
+  <section class="prayers" id="prayers"></section>
+</div>
+
+<div id="toast" hidden></div>
+<div class="ov" id="ov" hidden></div>
+<div class="ov" id="night" hidden></div>
+<div class="ov" id="off" hidden></div>
+<div class="ov" id="pair" hidden role="dialog" aria-labelledby="pairT">
+  <h2 id="pairT">اربط جوالك</h2>
+  <div id="pairQR" aria-label="رمز QR لصفحة الجوال"></div>
+  <p>أو افتح <b id="pairUrl"></b> واكتب الرمز</p>
+  <div id="pairCode" dir="ltr"></div>
+  <p id="pairMsg">الرمز صالح ١٠ دقائق</p>
+  <button type="button" id="pairClose">تم</button>
+</div>
+
+<div class="ov" id="start">
+  <h2>شاشة البكور</h2>
+  <p>اضغط «موافق» للبدء: يتفعّل الصوت وملء الشاشة. الزر الأحمر (أو S) للإعدادات، والأسهم للتنقل، و«رجوع» للإغلاق.</p>
+  <button id="go" type="button">ابدأ اليوم</button>
+  <p style="font-size:14px">نموذج أولي — المواعيد والمناسبات أمثلة قابلة للتعديل</p>
+</div>
+
+<aside id="set" hidden aria-label="الإعدادات">
+  <div class="shead"><h2>الإعدادات</h2><button id="close" type="button">إغلاق</button></div>
+  <h3>ربط الجوال</h3>
+  <p class="note">اضبط الشاشة من جوالك بدل الريموت: امسح الرمز بالكاميرا، أو افتح صفحة الجوال واكتب الرمز القصير.</p>
+  <div class="btns"><button type="button" id="pairBtn">اعرض رمز الربط</button><button type="button" id="unpairBtn">افصل كل الجوالات</button></div>
+  <p class="note" id="pairNote"></p>
+  <div class="row2">
+    <div><label for="f-name">الاسم على الشاشة</label><input id="f-name" data-k="name"></div>
+    <div><label for="f-place">مكان التشغيل</label><select id="f-place" data-k="place"><option value="home">البيت</option><option value="mosque">المسجد</option></select></div>
+  </div>
+  <p class="note">في وضع المسجد: لا أذان مسجّل ولا موسيقى، والوِرد يُعرض بلا صوت.</p>
+
+  <h3>الموقع وطريقة الحساب</h3>
+  <label for="f-city">المدينة</label><select id="f-city" data-k="city"></select>
+  <div class="row">
+    <div><label for="f-lat">خط العرض</label><input id="f-lat" data-k="lat" type="number" step="0.0001"></div>
+    <div><label for="f-lng">خط الطول</label><input id="f-lng" data-k="lng" type="number" step="0.0001"></div>
+    <div><label for="f-tz">فرق التوقيت</label><input id="f-tz" data-k="tz" type="number" step="0.5"></div>
+  </div>
+  <div class="row">
+    <div><label for="f-method">الطريقة</label><select id="f-method" data-k="method"></select></div>
+    <div><label for="f-asr">العصر</label><select id="f-asr" data-k="asr"><option value="1">الجمهور</option><option value="2">الحنفي</option></select></div>
+    <div><label for="f-hadj">تعديل الهجري</label><input id="f-hadj" data-k="hijriAdj" type="number" step="1"></div>
+  </div>
+  <label>تعديل يدوي لكل وقت (دقائق)</label>
+  <div class="row5">
+    <div><label for="a-fajr">فجر</label><input id="a-fajr" data-k="adj.fajr" type="number"></div>
+    <div><label for="a-dhuhr">ظهر</label><input id="a-dhuhr" data-k="adj.dhuhr" type="number"></div>
+    <div><label for="a-asr">عصر</label><input id="a-asr" data-k="adj.asr" type="number"></div>
+    <div><label for="a-maghrib">مغرب</label><input id="a-maghrib" data-k="adj.maghrib" type="number"></div>
+    <div><label for="a-isha">عشاء</label><input id="a-isha" data-k="adj.isha" type="number"></div>
+  </div>
+  <label>الإقامة (دقائق بعد الأذان)</label>
+  <div class="row5">
+    <div><label for="i-fajr">فجر</label><input id="i-fajr" data-k="iq.fajr" type="number" min="1"></div>
+    <div><label for="i-dhuhr">ظهر</label><input id="i-dhuhr" data-k="iq.dhuhr" type="number" min="1"></div>
+    <div><label for="i-asr">عصر</label><input id="i-asr" data-k="iq.asr" type="number" min="1"></div>
+    <div><label for="i-maghrib">مغرب</label><input id="i-maghrib" data-k="iq.maghrib" type="number" min="1"></div>
+    <div><label for="i-isha">عشاء</label><input id="i-isha" data-k="iq.isha" type="number" min="1"></div>
+  </div>
+
+  <h3>التنبيهات</h3>
+  <div class="row">
+    <div><label for="f-pre">قبل الأذان (د)</label><input id="f-pre" data-k="pre" type="number" min="0"></div>
+    <div><label for="f-iqr">قبل الإقامة (د)</label><input id="f-iqr" data-k="iqRemind" type="number" min="0"></div>
+    <div><label for="f-voice">صوت ناطق</label><select id="f-voice" data-k="voice"><option value="1">مفعّل</option><option value="0">نغمة فقط</option></select></div>
+  </div>
+  <label for="f-adhan">ملف الأذان (البيت فقط)</label><input id="f-adhan" type="file" accept="audio/*" data-file="adhan">
+  <p class="note warn">لا يُستعمل الأذان المسجّل بدل المؤذن في المسجد؛ في البيت هو إعلام بدخول الوقت.</p>
+
+  <h3>برنامج اليوم</h3>
+  <div class="row">
+    <div><label for="f-wirdOn">وِرد قبل كل صلاة</label><select id="f-wirdOn" data-k="wirdOn"><option value="1">نعم</option><option value="0">لا</option></select></div>
+    <div><label for="f-wird">مدته (د)</label><input id="f-wird" data-k="wird" type="number" min="5"></div>
+    <div><label for="f-after">أذكار بعد الصلاة (د)</label><input id="f-after" data-k="afterMin" type="number" min="3"></div>
+  </div>
+  <div class="row">
+    <div><label for="f-musicOn">موسيقى الفطور</label><select id="f-musicOn" data-k="musicOn"><option value="1">نعم</option><option value="0">لا</option></select></div>
+    <div><label for="f-mf">من</label><input id="f-mf" data-k="musicFrom" type="time"></div>
+    <div><label for="f-mt">إلى</label><input id="f-mt" data-k="musicTo" type="time"></div>
+  </div>
+  <div class="row">
+    <div><label for="f-bed">وقت النوم</label><input id="f-bed" data-k="bed" type="time"></div>
+    <div><label for="f-sh">قرآن النوم (ساعات)</label><input id="f-sh" data-k="sleepH" type="number" min="0.5" step="0.5"></div>
+    <div><label for="f-wake">تشغيل قبل الفجر (د)</label><input id="f-wake" data-k="wakeOn" type="number" min="5"></div>
+  </div>
+  <label for="f-vol">مستوى الصوت العام <span id="volv"></span></label><input id="f-vol" data-k="vol" type="range" min="0" max="100">
+  <label for="f-quran">ملفات التلاوة (تتوالى في الورد وقبل النوم)</label><input id="f-quran" type="file" accept="audio/*" multiple data-file="quran">
+  <label for="f-music">ملفات الموسيقى الهادئة</label><input id="f-music" type="file" accept="audio/*" multiple data-file="music">
+  <p class="note" id="filesNote"></p>
+  <div class="btns">
+    <button type="button" data-prev="am">معاينة: أذكار الصباح</button>
+    <button type="button" data-prev="wird">الورد</button>
+    <button type="button" data-prev="after">بعد الصلاة</button>
+    <button type="button" data-prev="music">الموسيقى</button>
+    <button type="button" data-prev="pm">أذكار المساء</button>
+    <button type="button" data-prev="sleep">قبل النوم</button>
+    <button type="button" data-prev="off">الإطفاء</button>
+    <button type="button" data-prev="pre">تنبيه الأذان</button>
+    <button type="button" data-prev="adhan">الأذان</button>
+    <button type="button" data-prev="iqama">الإقامة</button>
+  </div>
+
+  <h3>المحتوى</h3>
+  <label for="f-events">مناسبات خاصة (سطر لكل مناسبة: 2026-12-20 | العنوان)</label><textarea id="f-events" data-k="events"></textarea>
+  <p class="note">المناسبات الهجرية تُحسب تلقائياً بتقويم أم القرى. نص القرآن من المكتبة الشاملة (رواية حفص)، والأذكار تُراجع قبل التشغيل الفعلي.</p>
+  <div class="btns"><button type="button" id="reset">استعادة الإعدادات الافتراضية</button></div>
+</aside>
+
+<script src="app.js" defer></script>
+</body>
+</html>

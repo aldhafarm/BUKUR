@@ -5,10 +5,14 @@
   "scripts": {
     "test": "node --test 'test/**/*.test.mjs'",
     "serve": "node scripts/serve.mjs",
-    "build:pro": "esbuild pro/src/main.jsx --bundle --jsx=automatic --minify --legal-comments=none --outfile=app/pro/app.js && tailwindcss -c pro/tailwind.config.cjs -i pro/src/tailwind.css -o app/pro/app.css --minify"
+    "build:pro": "esbuild pro/src/main.jsx --bundle --jsx=automatic --minify --legal-comments=none --outfile=app/pro/app.js && tailwindcss -c pro/tailwind.config.cjs -i pro/src/tailwind.css -o app/pro/app.css --minify",
+    "build:tv": "node scripts/build-tv.mjs",
+    "pack:tv": "npm run build:tv && node scripts/pack-tv.mjs",
+    "test:e2e": "firebase emulators:exec --only database,auth --project demo-bukur \"node --experimental-eventsource --test test/e2e/pairing.e2e.mjs\""
   },
   "devDependencies": {
     "esbuild": "0.23.1",
+    "qrcode-generator": "2.0.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "tailwindcss": "3.4.17"

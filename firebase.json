@@ -12,7 +12,10 @@
       "extension/**",
       "README.md",
       "pro/**",
-      "package-lock.json"
+      "package-lock.json",
+      "tv-apps/**",
+      "dist/**",
+      "database.rules.json"
     ],
     "headers": [
       {
@@ -25,5 +28,20 @@
         ]
       }
     ]
+  },
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "database": {
+      "port": 9000
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
   }
 }

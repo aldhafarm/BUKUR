@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#062b2f">
+<title>شاشة البكور — من الجوال</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#062b2f;--card:#0b3a3f;--line:#1d5257;--ink:#f3efe6;--mute:#a9c3c0;--acc:#5fd6c6;--warm:#e8c27e;--alert:#ff7a5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Kufi Arabic',system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:22px;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:0 0 14px;background:var(--card)}
+legend{color:var(--acc);font-weight:600;padding:0 6px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:110px;direction:auto}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer;background:var(--acc);color:#04282b}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.bar{position:fixed;inset:auto 0 0 0;background:rgba(6,43,47,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.bar button{flex:0 0 auto}
+#status{flex:1;font-size:14px;color:var(--mute)}
+#status.ok{color:var(--acc)}#status.err{color:var(--alert)}
+#codeBox input{font:800 28px/1 'Noto Kufi Arabic',sans-serif;letter-spacing:.3em;text-align:center;direction:ltr;text-transform:uppercase}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>شاشة البكور</h1>
+  <p class="sub" id="who">اضبط شاشة التلفاز من هنا.</p>
+
+  <section id="off" class="hide"><fieldset><legend>غير مفعّل</legend><p>ربط الجوال لم يُفعَّل بعد في هذا الإصدار.</p></fieldset></section>
+
+  <section id="codeBox" class="hide">
+    <fieldset><legend>الربط بالرمز</legend>
+      <p class="sub">افتح على التلفاز: الإعدادات ← «اعرض رمز الربط»، ثم اكتب الرمز الظاهر.</p>
+      <label for="code">الرمز (٦ أحرف)</label>
+      <input id="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+      <p class="sub" id="codeErr" role="alert"></p>
+      <button type="button" id="codeGo">اربط</button>
+    </fieldset>
+  </section>
+
+  <form id="form" class="hide" novalidate></form>
+</main>
+
+<div class="bar hide" id="bar"><div class="in">
+  <span id="status" role="status" aria-live="polite"></span>
+  <button type="button" class="ghost" id="forget">افصل</button>
+  <button type="button" id="save">أرسل إلى التلفاز</button>
+</div></div>
+
+<script type="module" src="remote.js"></script>
+</body>
+</html>
