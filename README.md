@@ -13,6 +13,8 @@
 ```bash
 npm test          # اختبارات الحسابات والتخطيط (بلا اعتماديات)
 npm run serve     # ثم افتح http://localhost:8080/app/
+npm run build:tv  # يجمع شاشة التلفاز في app/tv/app.js (بعد تعديل main/core/quran)
+npm run pack:tv   # تطبيقا سامسونج وإل جي في dist/ — انظر docs/tv.md
 ```
 
 ## النشر على Firebase (مرة واحدة للإعداد)

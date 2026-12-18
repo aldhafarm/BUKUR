@@ -1,0 +1,14 @@
+{
+  "id": "com.mind8x.bukurtv",
+  "version": "0.1.0",
+  "vendor": "Mind8x",
+  "type": "web",
+  "main": "index.html",
+  "title": "شاشة البكور",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#062b2f",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}

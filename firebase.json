@@ -12,7 +12,9 @@
       "extension/**",
       "README.md",
       "pro/**",
-      "package-lock.json"
+      "package-lock.json",
+      "tv-apps/**",
+      "dist/**"
     ],
     "headers": [
       {

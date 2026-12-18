@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- شاشة البكور لتلفزيونات سامسونج (Tizen 5.5 فما بعد = ٢٠٢٠+). المعرّفات مؤقتة: تُستبدل بمعرّفات حساب البائع في Samsung Seller Office. -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://bukur.mind8x.com/tv" version="0.1.0" viewmodes="maximized">
+    <tizen:application id="BukurTv001.BukurTV" package="BukurTv001" required_version="5.5"/>
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <icon src="icon.png"/>
+    <name>شاشة البكور</name>
+    <tizen:profile name="tv-samsung"/>
+    <!-- الريموت: تسجيل الزر الأحمر -->
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <!-- ربط الجوال لاحقاً يحتاج الإنترنت -->
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <access origin="*" subdomains="true"/>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>
