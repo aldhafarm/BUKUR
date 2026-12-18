@@ -1,0 +1,57 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "tv": {
+      "$pid": {
+        ".read": "auth != null && $pid.matches(/^[A-Za-z0-9_-]{22}$/)",
+        ".write": "auth != null && $pid.matches(/^[A-Za-z0-9_-]{22}$/)",
+        ".validate": "newData.hasChildren(['s', 'at', 'from'])",
+        "s": {
+          ".validate": "newData.hasChildren()",
+          "adj": {
+            "$p": {
+              ".validate": "$p.matches(/^(fajr|dhuhr|asr|maghrib|isha)$/) && newData.isNumber() && newData.val() >= -30 && newData.val() <= 30"
+            }
+          },
+          "iq": {
+            "$p": {
+              ".validate": "$p.matches(/^(fajr|dhuhr|asr|maghrib|isha)$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 60"
+            }
+          },
+          "$k": {
+            ".validate": "$k.matches(/^(name|place|city|lat|lng|tz|method|asr|hijriAdj|prayMin|pre|iqRemind|voice|vol|wirdOn|wird|afterMin|musicOn|musicFrom|musicTo|bed|sleepH|wakeOn|h12|digits|events)$/) && (newData.isNumber() || (newData.isString() && newData.val().length <= 3000))"
+          }
+        },
+        "at": {
+          ".validate": "newData.val() == now"
+        },
+        "from": {
+          ".validate": "newData.val() == 'tv' || newData.val() == 'phone'"
+        },
+        "ack": {
+          ".validate": "newData.val() == now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "code": {
+      "$c": {
+        ".read": "auth != null && data.child('at').val() > now - 600000",
+        ".write": "auth != null && $c.matches(/^[A-HJ-NP-Z2-9]{6}$/) && (!data.exists() || data.child('at').val() < now - 600000)",
+        ".validate": "newData.hasChildren(['p', 'at']) && newData.child('p').isString() && newData.child('p').val().matches(/^[A-Za-z0-9_-]{22}$/) && newData.child('at').val() == now",
+        "p": {
+          ".validate": true
+        },
+        "at": {
+          ".validate": true
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

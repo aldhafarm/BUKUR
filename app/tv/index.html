@@ -79,6 +79,11 @@ body.pre .next,body.pre .next b{color:var(--alert)}
 #toast{position:fixed;top:24px;left:50%;translate:-50% 0;z-index:35;background:var(--alert);color:#1d0a04;font-weight:800;font-size:2.2vw;font-size:clamp(18px,2.2vw,44px);padding:.4em 1.2em;border-radius:16px;max-width:92vw;text-align:center}
 #toast[hidden]{display:none}
 #start{z-index:30;background:var(--bg)}
+#pair{z-index:25;background:var(--bg)}
+#pairQR{background:#fff;padding:1.2vw;border-radius:12px;width:22vw;height:22vw;max-width:420px;max-height:420px}
+#pairQR svg{width:100%;height:100%;display:block}
+#pairCode{font:800 5vw/1 'Noto Kufi Arabic',sans-serif;letter-spacing:.25em;color:var(--warm)}
+#pairUrl{color:var(--ink);direction:ltr;unicode-bidi:embed}
 #start h2{color:var(--ink)}
 #start button{background:var(--acc);color:#04282b;font-weight:800;font-size:2vw;font-size:clamp(18px,2vw,34px);padding:.5em 1.6em;border:0}
 #set{position:fixed;inset-block:0;left:0;width:100%;max-width:470px;width:min(470px,100%);background:#0a3135;z-index:40;overflow:auto;padding:20px 20px 40px;box-shadow:0 0 40px rgba(0,0,0,.5)}
@@ -125,6 +130,14 @@ body.pre .next,body.pre .next b{color:var(--alert)}
 <div class="ov" id="ov" hidden></div>
 <div class="ov" id="night" hidden></div>
 <div class="ov" id="off" hidden></div>
+<div class="ov" id="pair" hidden role="dialog" aria-labelledby="pairT">
+  <h2 id="pairT">اربط جوالك</h2>
+  <div id="pairQR" aria-label="رمز QR لصفحة الجوال"></div>
+  <p>أو افتح <b id="pairUrl"></b> واكتب الرمز</p>
+  <div id="pairCode" dir="ltr"></div>
+  <p id="pairMsg">الرمز صالح ١٠ دقائق</p>
+  <button type="button" id="pairClose">تم</button>
+</div>
 
 <div class="ov" id="start">
   <h2>شاشة البكور</h2>
@@ -135,6 +148,10 @@ body.pre .next,body.pre .next b{color:var(--alert)}
 
 <aside id="set" hidden aria-label="الإعدادات">
   <div class="shead"><h2>الإعدادات</h2><button id="close" type="button">إغلاق</button></div>
+  <h3>ربط الجوال</h3>
+  <p class="note">اضبط الشاشة من جوالك بدل الريموت: امسح الرمز بالكاميرا، أو افتح صفحة الجوال واكتب الرمز القصير.</p>
+  <div class="btns"><button type="button" id="pairBtn">اعرض رمز الربط</button><button type="button" id="unpairBtn">افصل كل الجوالات</button></div>
+  <p class="note" id="pairNote"></p>
   <div class="row2">
     <div><label for="f-name">الاسم على الشاشة</label><input id="f-name" data-k="name"></div>
     <div><label for="f-place">مكان التشغيل</label><select id="f-place" data-k="place"><option value="home">البيت</option><option value="mosque">المسجد</option></select></div>

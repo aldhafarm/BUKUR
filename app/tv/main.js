@@ -2,15 +2,16 @@
 // لا تُحمَّل مباشرة: «npm run build:tv» يجمعها في app.js بصيغة تفهمها متصفحات التلفاز منذ ٢٠٢٠ (Chromium 68).
 import {CITIES,METHODS,prayerTimes,hijri,HIJRI_OCCASIONS,BUKUR_NAMES,BUKUR_PHASES,bukurHour,bukurPhase,PRAYER_NAMES,P5,prayerName,daySegments,prayerPhase,quranSlides,wirdChunk as chunk} from './core.js';
 import {MULK,BEDTIME} from './quran.js';
+import {DEFAULTS,sanitizeSettings} from './settings.js';
+import {pairIdFrom,codeFrom,remoteUrl,PAIR_RE} from './pairing.js';
+import {firebaseClient,SERVER_TIME} from './fb.js';
+import {firebaseConfig,REMOTE_PAGE} from './firebase-config.js';
+import qrcode from 'qrcode-generator';
 {
 const $=id=>document.getElementById(id);
 const K='bukur-tv-v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
-const DEF={name:'بيت العائلة',place:'home',city:'riyadh',lat:24.7136,lng:46.6753,tz:3,method:'umm',asr:1,hijriAdj:0,
-adj:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0},iq:{fajr:25,dhuhr:20,asr:20,maghrib:10,isha:20},prayMin:12,
-pre:10,iqRemind:5,voice:1,wirdOn:1,wird:15,afterMin:10,musicOn:1,musicFrom:'07:00',musicTo:'08:00',
-bed:'22:30',sleepH:3,wakeOn:20,vol:70,h12:1,digits:'ar',
-events:'2026-12-20 | زيارة الجدة بعد العصر\n2026-12-25 | محاضرة في الجامع بعد العشاء\n2027-01-03 | بدء حلقة التحفيظ للأطفال'};
+const DEF=DEFAULTS;
 let S;
 try{S=Object.assign(clone(DEF),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=clone(DEF)}
 S.adj=Object.assign({},DEF.adj,S.adj);S.iq=Object.assign({},DEF.iq,S.iq);
@@ -218,7 +219,7 @@ const getK=k=>k.split('.').reduce((o,x)=>o[x],S);
 const setK=(k,v)=>{const p=k.split('.');if(p.length>1)S[p[0]][p[1]]=v;else S[k]=v};
 const fill=()=>{fields.forEach(f=>f.value=getK(f.dataset.k));$('volv').textContent=num(S.vol)+'٪'};
 fill();
-const refresh=()=>{save();dayKey=-1;lastSegKey='';tick()};
+const refresh=()=>{save();dayKey=-1;lastSegKey='';tick();publishSoon()};
 fields.forEach(f=>f.addEventListener(f.tagName==='SELECT'||f.type==='time'?'change':'input',()=>{
   let v=f.value;if(f.type==='number'||f.type==='range'){v=parseFloat(v);if(isNaN(v))return}
   setK(f.dataset.k,v);
@@ -226,6 +227,46 @@ fields.forEach(f=>f.addEventListener(f.tagName==='SELECT'||f.type==='time'?'chan
   if(['lat','lng'].includes(f.dataset.k)){S.city='custom';$('f-city').value='custom'}
   if(f.dataset.k==='vol')$('volv').textContent=num(v)+'٪';
   refresh()}));
+/* ---------- phone pairing (Firebase Realtime Database; see docs/tv.md) ---------- */
+// التلفاز يملك معرّف ربط سرياً (QR) ورمزاً قصيراً مؤقتاً. ما يكتبه الجوال يُفحص (sanitizeSettings) قبل تطبيقه.
+const FB=firebaseConfig(location),PK='bukur-tv-pair',PA='bukur-tv-pair-at';
+const lsStore={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let fbc=null,pid=lsStore.get(PK),stopWatch=null,pubT=0,pairState='';
+if(pid&&!PAIR_RE.test(pid))pid=null;
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return a};
+const client=()=>fbc||(fbc=firebaseClient(FB,lsStore));
+const pairNote=()=>{$('pairNote').textContent=!FB?'الربط غير مفعّل بعد في هذا الإصدار.':!pid?'لا جوال مربوط.':
+  pairState==='live'?'مربوط ومتصل: ما تغيّره في الجوال يظهر هنا فوراً.':pairState==='denied'?'رُفض الاتصال بقاعدة البيانات.':'مربوط؛ بانتظار الإنترنت.';
+  $('unpairBtn').hidden=!pid};
+function applyRemote(v){if(!v||v.from!=='phone'||typeof v.at!=='number')return;
+  if(v.at<=(+lsStore.get(PA)||0))return;lsStore.set(PA,String(v.at));
+  S=sanitizeSettings(v.s,S);fill();save();dayKey=-1;lastSegKey='';tick();
+  toast('وصلت إعدادات جديدة من الجوال');client().put('tv/'+pid+'/ack',SERVER_TIME).catch(()=>{})}
+function startSync(){if(!FB||!pid||stopWatch)return;stopWatch=client().watch('tv/'+pid,applyRemote,st=>{pairState=st;pairNote()})}
+const publish=()=>{if(FB&&pid)client().put('tv/'+pid,{s:sanitizeSettings(S),at:SERVER_TIME,from:'tv'}).catch(()=>{})};
+function publishSoon(){if(!FB||!pid)return;clearTimeout(pubT);pubT=setTimeout(publish,3000)}
+async function showPair(){
+  if(!FB){pairNote();return}
+  $('pair').hidden=false;$('pairCode').textContent='…';$('pairMsg').textContent='جارٍ تجهيز الرمز…';$('pairQR').innerHTML='';
+  try{
+    if(!pid){pid=pairIdFrom(rnd(16));lsStore.set(PK,pid);lsStore.set(PA,'0')}
+    await client().put('tv/'+pid,{s:sanitizeSettings(S),at:SERVER_TIME,from:'tv'});
+    let code='';for(let i=0;i<3&&!code;i++){const c=codeFrom(rnd(6));try{await client().put('code/'+c,{p:pid,at:SERVER_TIME});code=c}catch(e){}}
+    if(!code)throw new Error('code');
+    const base=/^https?:$/.test(location.protocol)?new URL('remote.html',location.href).href:REMOTE_PAGE;
+    const q=qrcode(0,'M');q.addData(remoteUrl(base,pid));q.make();
+    $('pairQR').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
+    $('pairUrl').textContent=base.replace(/^https?:\/\//,'');
+    $('pairCode').textContent=code.slice(0,3)+' '+code.slice(3);$('pairMsg').textContent='الرمز صالح ١٠ دقائق';
+    startSync();pairNote();
+  }catch(e){$('pairMsg').textContent='تعذّر الاتصال بالإنترنت؛ حاول لاحقاً.';$('pairCode').textContent=''}
+  $('pairClose').focus()}
+const hidePair=()=>{$('pair').hidden=true;if(!$('set').hidden)$('pairBtn').focus()};
+$('pairBtn').addEventListener('click',showPair);$('pairClose').addEventListener('click',hidePair);
+$('unpairBtn').addEventListener('click',()=>{if(stopWatch){stopWatch();stopWatch=null}pid=null;try{localStorage.removeItem(PK)}catch(e){}pairState='';pairNote();
+  toast('فُصلت الجوالات: الرمز القديم لم يعد يعمل')});
+pairNote();startSync();
+
 document.querySelectorAll('[data-file]').forEach(i=>i.addEventListener('change',()=>{const l=[...i.files];if(l.length)storeFiles(i.dataset.file,l)}));
 const PREV={am:{k:'am',t:'أذكار الصباح'},pm:{k:'pm',t:'أذكار المساء'},after:{k:'after',t:'أذكار بعد الصلاة'},wird:{k:'wird',i:0,t:'وِرد قبل صلاة الفجر'},music:{k:'music',t:'موسيقى هادئة · وقت الفطور'},sleep:{k:'sleep',t:'قرآن قبل النوم'},off:{k:'off',t:'الشاشة مطفأة'}};
 document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.prev,n=nowL(),p=nextPrayer(n).p;
@@ -258,7 +299,7 @@ document.addEventListener('keydown',e=>{const a=keyAction(e),inSet=!$('set').hid
   if(a!=='back'&&wake())return;
   if(a==='settings')inSet?closeSet():openSet();
   else if(a==='back'){e.preventDefault();
-    if(inSet){closeSet();return}const busy=!!preview||!adhan.paused;preview=null;adhan.pause();lastSegKey='';
+    if(!$('pair').hidden){hidePair();return}if(inSet){closeSet();return}const busy=!!preview||!adhan.paused;preview=null;adhan.pause();lastSegKey='';
     if(!busy&&!wake()&&TIZEN)try{tizen.application.getCurrentApplication().exit()}catch(x){}}
   else if((a==='up'||a==='down')&&inSet){e.preventDefault();moveFocus(a==='up'?-1:1)}
   else if(a==='full')document.documentElement.requestFullscreen?.().catch(()=>{});

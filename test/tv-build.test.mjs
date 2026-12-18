@@ -29,3 +29,13 @@ test('CSS: لكل clamp() بديل قبله لمتصفحات أقدم من Chrom
   assert.deepEqual(missing, []);
   assert.equal(/\binset:/.test(css), false);
 });
+
+test('بصمة البناء تشمل كل ملف محلي تستورده الشاشة', async () => {
+  const { SOURCES } = await import('../scripts/tv-sources.mjs');
+  const missing = [];
+  for (const f of SOURCES) {
+    const src = readFileSync(new URL(`../app/tv/${f}`, import.meta.url), 'utf8');
+    for (const m of src.matchAll(/from '\.\/([\w-]+\.js)'/g)) if (!SOURCES.includes(m[1])) missing.push(`${f} → ${m[1]}`);
+  }
+  assert.deepEqual(missing, []);
+});
